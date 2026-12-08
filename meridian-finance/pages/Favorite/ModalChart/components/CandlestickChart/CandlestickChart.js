@@ -146,6 +146,15 @@ const ALPHA_POINTER = 4;
 // P — pullback, R — reversion, B — breakout, C — EMA-cross
 const ALPHA_SETUP_LETTER = { pullback: 'P', reversion: 'R', breakout: 'B', cross: 'C' };
 
+// ---------- Подписи кнопок индикаторов ----------
+const INDICATOR_LABELS = {
+  nw: 'NW',
+  vp: 'VOL',
+  ma: 'TREND',
+  pro: 'FLOW',
+  alpha: 'SCALP',
+};
+
 // ---------- Утилиты ----------
 const formatPrice = (price) => {
   if (price >= 1e6) return `$${(price / 1e6).toFixed(2)}M`;
@@ -1403,7 +1412,7 @@ const CandlestickChart = ({
                   color: showNW ? NW_UP_COLOR : 'rgba(255,255,255,0.8)',
                 }}
               >
-                NW
+                {INDICATOR_LABELS.nw}
               </Text>
             </TouchableOpacity>
 
@@ -1430,7 +1439,7 @@ const CandlestickChart = ({
                   color: showVP ? NW_UP_COLOR : 'rgba(255,255,255,0.8)',
                 }}
               >
-                VP
+                {INDICATOR_LABELS.vp}
               </Text>
             </TouchableOpacity>
 
@@ -1457,7 +1466,7 @@ const CandlestickChart = ({
                   color: showMA ? '#4FC3F7' : 'rgba(255,255,255,0.8)',
                 }}
               >
-                MA
+                {INDICATOR_LABELS.ma}
               </Text>
             </TouchableOpacity>
 
@@ -1485,7 +1494,7 @@ const CandlestickChart = ({
                   fontWeight: 'bold',
                 }}
               >
-                PRO
+                {INDICATOR_LABELS.pro}
               </Text>
             </TouchableOpacity>
 
@@ -1513,7 +1522,7 @@ const CandlestickChart = ({
                   fontWeight: 'bold',
                 }}
               >
-                ALPHA
+                {INDICATOR_LABELS.alpha}
               </Text>
             </TouchableOpacity>
           </View>
