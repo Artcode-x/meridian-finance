@@ -14,6 +14,7 @@ import {
   Divider,
   SectionHeader,
 } from '../../components/ui';
+import { usePremium } from '../../services/premium/PremiumProvider';
 import { colors, space, goldAlpha } from '../../theme';
 
 const CONTACT_EMAIL = 'neonlabs.dev@gmail.com';
@@ -36,7 +37,7 @@ const FEATURES = [
   {
     icon: 'candlestick-chart-outline',
     title: 'Charts and indicators',
-    text: 'Candlestick charts with moving averages and Bollinger Bands.',
+    text: 'Candlestick charts with technical indicators. Advanced indicators and AI analysis are part of Premium.',
   },
 ];
 
@@ -111,6 +112,7 @@ const More = () => {
   const navigation = useNavigation();
   const tabBarHeight = useBottomTabBarHeight();
   const version = Constants.expoConfig?.version || '2.0.0';
+  const { isPremium, entitlements } = usePremium();
 
   const mail = (subject, body) => {
     const query = [`subject=${encodeURIComponent(subject)}`];
@@ -167,6 +169,26 @@ const More = () => {
               </Text>
             </View>
           </View>
+        </Surface>
+      </View>
+
+      {/* Account / Premium */}
+      <View style={styles.section}>
+        <SectionHeader title='Account' />
+        <Surface level={1} radius='lg'>
+          <Row
+            icon='sparkles-outline'
+            title='Premium'
+            subtitle={
+              isPremium
+                ? entitlements.source === 'dev'
+                  ? 'Active · test mode'
+                  : 'Active · manage your subscription'
+                : 'AI analysis and advanced indicators'
+            }
+            onPress={() => navigation.navigate('Account')}
+            last
+          />
         </Surface>
       </View>
 

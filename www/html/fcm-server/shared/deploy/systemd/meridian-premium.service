@@ -1,0 +1,32 @@
+# /etc/systemd/system/meridian-premium.service
+# Отдельный сервис: существующий сервис server.js НЕ трогаем.
+# После копирования: systemctl daemon-reload && systemctl enable --now meridian-premium
+[Unit]
+Description=Meridian premium server (auth, Google Play subscriptions, indicators, AI)
+After=network.target
+
+[Service]
+Type=simple
+# TODO(server): путь к каталогу fcm-server на сервере и пользователь
+WorkingDirectory=/var/www/html/fcm-server
+User=www-data
+Group=www-data
+# Если node_modules лежат в fcm-server/node_modules (общие с server.js) — NODE_PATH не нужен.
+# Если ставили зависимости в shared/ (npm install в shared/) — раскомментируйте:
+#Environment=NODE_PATH=/var/www/html/fcm-server/shared/node_modules
+Environment=NODE_ENV=production
+EnvironmentFile=-/etc/meridian-premium.env
+ExecStart=/usr/bin/node shared/server.js
+Restart=on-failure
+RestartSec=5
+
+# Усиление изоляции
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=true
+# Каталог данных (AUTH_DB_DIR) должен быть доступен на запись:
+ReadWritePaths=/var/lib/meridian-premium
+
+[Install]
+WantedBy=multi-user.target

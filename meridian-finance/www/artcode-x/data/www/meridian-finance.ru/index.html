@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meridian Finance</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            color: #e2e8f0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .container { max-width: 800px; width: 100%; text-align: center; }
+        h1 {
+            font-size: 3rem; font-weight: 700;
+            background: linear-gradient(135deg, #38bdf8, #818cf8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 1rem;
+        }
+        .subtitle { font-size: 1.2rem; color: #94a3b8; margin-bottom: 3rem; }
+        .status-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem; margin-bottom: 2rem;
+        }
+        .status-card {
+            background: rgba(30, 41, 59, 0.6);
+            border: 1px solid rgba(56, 189, 248, 0.2);
+            border-radius: 12px; padding: 1.5rem;
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+        }
+        .status-card:hover {
+            border-color: rgba(56, 189, 248, 0.5);
+            transform: translateY(-2px);
+        }
+        .status-card h3 {
+            font-size: 0.9rem; color: #94a3b8;
+            text-transform: uppercase; letter-spacing: 0.05em;
+            margin-bottom: 0.5rem;
+        }
+        .status-card .value { font-size: 1.5rem; font-weight: 600; color: #38bdf8; }
+        .status-card .value.ok { color: #4ade80; }
+        .status-card .value.error { color: #f87171; }
+        .api-section {
+            background: rgba(30, 41, 59, 0.6);
+            border: 1px solid rgba(56, 189, 248, 0.2);
+            border-radius: 12px; padding: 1.5rem; text-align: left;
+        }
+        .api-section h2 { font-size: 1.1rem; color: #94a3b8; margin-bottom: 1rem; }
+        .api-link {
+            display: block; color: #38bdf8; text-decoration: none;
+            padding: 0.5rem 0; font-family: 'Courier New', monospace;
+            font-size: 0.9rem; transition: color 0.2s;
+        }
+        .api-link:hover { color: #818cf8; }
+        .api-link::before { content: '→ '; color: #64748b; }
+        footer { margin-top: 3rem; color: #64748b; font-size: 0.85rem; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Meridian Finance</h1>
+        <p class="subtitle">Сервер управления уведомлениями</p>
+
+        <div class="status-grid">
+            <div class="status-card">
+                <h3>API</h3>
+                <div class="value" id="api-status">проверка...</div>
+            </div>
+            <div class="status-card">
+                <h3>База данных</h3>
+                <div class="value" id="db-status">—</div>
+            </div>
+            <div class="status-card">
+                <h3>Firebase</h3>
+                <div class="value" id="fb-status">—</div>
+            </div>
+        </div>
+
+        <div class="api-section">
+            <h2>Доступные эндпоинты</h2>
+            <a class="api-link" href="/api/ping" target="_blank">GET /api/ping</a>
+            <a class="api-link" href="/api/stats" target="_blank">GET /api/stats</a>
+            <a class="api-link" href="/api/admin/stats" target="_blank">GET /api/admin/stats</a>
+        </div>
+
+        <footer>&copy; 2026 Meridian Finance. Сервер работает.</footer>
+    </div>
+
+    <script>
+        async function checkStatus() {
+            try {
+                const res = await fetch('/api/ping');
+                const data = await res.json();
+                const apiEl = document.getElementById('api-status');
+                const dbEl = document.getElementById('db-status');
+                const fbEl = document.getElementById('fb-status');
+
+                if (data.status === 'ok') {
+                    apiEl.textContent = 'OK';
+                    apiEl.className = 'value ok';
+                } else {
+                    apiEl.textContent = 'Ошибка';
+                    apiEl.className = 'value error';
+                }
+
+                if (data.stats) {
+                    dbEl.textContent = data.stats.database === 'connected' ? 'OK' : '—';
+                    dbEl.className = 'value ' + (data.stats.database === 'connected' ? 'ok' : 'error');
+                    fbEl.textContent = data.stats.firebase === 'connected' ? 'OK' : '—';
+                    fbEl.className = 'value ' + (data.stats.firebase === 'connected' ? 'ok' : 'error');
+                }
+            } catch (e) {
+                document.getElementById('api-status').textContent = 'Недоступен';
+                document.getElementById('api-status').className = 'value error';
+            }
+        }
+        checkStatus();
+        setInterval(checkStatus, 30000);
+    </script>
+</body>
+</html>

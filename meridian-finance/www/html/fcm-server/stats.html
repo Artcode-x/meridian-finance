@@ -1,0 +1,1105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>CRYPTO ALERTS ? МАНУФАКТУРА</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background: #0a0a0c;
+            background-image: 
+                radial-gradient(circle at 25% 0%, rgba(212, 175, 55, 0.03) 0%, transparent 25%),
+                radial-gradient(circle at 75% 100%, rgba(212, 175, 55, 0.03) 0%, transparent 25%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        .dashboard {
+            max-width: 1200px;
+            width: 100%;
+            position: relative;
+        }
+
+        .bezel {
+            position: relative;
+            border-radius: 32px;
+            overflow: hidden;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6);
+            margin-bottom: 20px;
+        }
+
+        .crystal {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(145deg, rgba(70, 74, 78, 0.95) 0%, rgba(32, 36, 40, 0.98) 100%);
+            backdrop-filter: blur(2px);
+        }
+
+        .lume {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 60%;
+            background: linear-gradient(180deg, rgba(212, 175, 55, 0.06) 0%, transparent 100%);
+            pointer-events: none;
+        }
+
+        .guilloche {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            border: 1px solid rgba(212, 175, 55, 0.2);
+            border-radius: 32px;
+            pointer-events: none;
+            z-index: 5;
+        }
+
+        .movement {
+            position: relative;
+            z-index: 10;
+            padding: 20px 24px;
+        }
+
+        /* Верхняя карточка */
+        .header-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .manufacture {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            flex: 2;
+            min-width: 280px;
+        }
+
+        .emblem {
+            width: 52px;
+            height: 52px;
+            border-radius: 26px;
+            background: radial-gradient(circle at 30% 30%, rgba(212, 175, 55, 0.15), rgba(212, 175, 55, 0.02));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            border: 1px solid rgba(212, 175, 55, 0.3);
+        }
+
+        .emblem i {
+            font-size: 24px;
+            color: #FFD700;
+            filter: drop-shadow(0 0 8px rgba(212, 175, 55, 0.4));
+        }
+
+        .caliber {
+            flex: 1;
+        }
+
+        .caliber-name {
+            color: #FFD700;
+            font-size: 20px;
+            font-weight: 600;
+            letter-spacing: 3px;
+            margin-bottom: 6px;
+            text-shadow: 0 0 12px rgba(212, 175, 55, 0.4);
+        }
+
+        .caliber-markers {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .marker-group {
+            display: flex;
+            align-items: center;
+            background: rgba(212, 175, 55, 0.06);
+            border: 0.5px solid rgba(212, 175, 55, 0.15);
+            border-radius: 20px;
+            padding: 4px 8px;
+            height: 28px;
+            gap: 4px;
+        }
+
+        .marker-group i {
+            color: rgba(212, 175, 55, 0.9);
+            font-size: 12px;
+        }
+
+        .marker-value {
+            color: white;
+            font-weight: 600;
+            font-size: 14px;
+            margin-right: 2px;
+        }
+
+        .marker-label {
+            color: rgba(212, 175, 55, 0.7);
+            font-size: 11px;
+            font-weight: 500;
+            letter-spacing: 0.5px;
+        }
+
+        .marker-value-small {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 11px;
+            font-weight: 500;
+            margin-left: 2px;
+        }
+
+        .marker-divider {
+            width: 1px;
+            height: 24px;
+            background: rgba(212, 175, 55, 0.2);
+            margin: 0 4px;
+        }
+
+        .complication {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            flex-shrink: 0;
+        }
+
+        .perpetual {
+            text-align: right;
+        }
+
+        .perpetual-label {
+            color: rgba(212, 175, 55, 0.6);
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 1px;
+            margin-bottom: 2px;
+            text-transform: uppercase;
+        }
+
+        .perpetual-value {
+            color: #FFD700;
+            font-size: 24px;
+            font-weight: 700;
+            text-shadow: 0 0 12px rgba(212, 175, 55, 0.4);
+            line-height: 1.2;
+        }
+
+        .crown {
+            width: 48px;
+            height: 48px;
+            border-radius: 24px;
+            background: linear-gradient(145deg, rgba(212, 175, 55, 0.1), rgba(212, 175, 55, 0.02));
+            border: 1px solid rgba(212, 175, 55, 0.25);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .crown:hover {
+            background: linear-gradient(145deg, rgba(212, 175, 55, 0.15), rgba(212, 175, 55, 0.05));
+            border-color: rgba(212, 175, 55, 0.4);
+        }
+
+        .crown i {
+            font-size: 20px;
+            color: #FFD700;
+        }
+
+        .crown.updating i {
+            animation: rotate 1s infinite linear;
+        }
+
+        .crown-pulse {
+            position: absolute;
+            top: -4px;
+            left: -4px;
+            right: -4px;
+            bottom: -4px;
+            border: 1px solid #FFD700;
+            border-radius: 28px;
+            opacity: 0.3;
+            pointer-events: none;
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        /* Средняя карточка */
+        .stats-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-evenly;
+            padding: 12px 16px;
+        }
+
+        .stat-indicator {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+
+        .stat-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 21px;
+            background: linear-gradient(145deg, rgba(212, 175, 55, 0.15), rgba(212, 175, 55, 0.03));
+            border: 1px solid rgba(212, 175, 55, 0.25);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 6px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+        }
+
+        .stat-icon i {
+            font-size: 18px;
+            color: #FFD700;
+        }
+
+        .stat-value {
+            color: white;
+            font-size: 18px;
+            font-weight: 600;
+            text-shadow: 0 0 8px rgba(212, 175, 55, 0.2);
+        }
+
+        .stat-label {
+            color: rgba(212, 175, 55, 0.8);
+            font-size: 10px;
+            letter-spacing: 1.2px;
+            text-transform: uppercase;
+        }
+
+        .stat-divider {
+            width: 1px;
+            height: 48px;
+            background: rgba(212, 175, 55, 0.15);
+        }
+
+        /* Нижняя карточка */
+        .tourbillon {
+            margin-top: 20px;
+        }
+
+        .oscillation {
+            padding: 16px 24px;
+        }
+
+        .balance-wheel {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .balance-wheel h3 {
+            color: #FFD700;
+            font-size: 16px;
+            letter-spacing: 2px;
+            font-weight: 500;
+            text-transform: uppercase;
+        }
+
+        .balance-wheel i {
+            color: rgba(212, 175, 55, 0.6);
+            font-size: 18px;
+        }
+
+        .coin-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 12px;
+        }
+
+        .coin-gear {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 16px;
+            border: 0.5px solid rgba(212, 175, 55, 0.1);
+            transition: all 0.2s;
+        }
+
+        .coin-gear:hover {
+            background: rgba(212, 175, 55, 0.05);
+            border-color: rgba(212, 175, 55, 0.3);
+        }
+
+        .coin-rank {
+            width: 28px;
+            height: 28px;
+            border-radius: 14px;
+            background: rgba(212, 175, 55, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #FFD700;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .coin-info {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .coin-name {
+            color: white;
+            font-weight: 500;
+            text-transform: capitalize;
+            font-size: 14px;
+        }
+
+        .coin-symbol {
+            color: rgba(212, 175, 55, 0.6);
+            font-size: 10px;
+            text-transform: uppercase;
+        }
+
+        .coin-count {
+            background: rgba(212, 175, 55, 0.15);
+            padding: 4px 10px;
+            border-radius: 20px;
+            color: #FFD700;
+            font-size: 12px;
+            font-weight: 600;
+            border: 0.5px solid rgba(212, 175, 55, 0.3);
+        }
+
+        .engraving-mark {
+            text-align: right;
+            margin-top: 12px;
+            color: rgba(212, 175, 55, 0.15);
+            font-size: 11px;
+            letter-spacing: 2px;
+            font-weight: 300;
+            text-transform: uppercase;
+        }
+
+        /* Стили для формы входа */
+        .login-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: #0a0a0c;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            backdrop-filter: blur(10px);
+        }
+
+        .login-bezel {
+            position: relative;
+            width: 90%;
+            max-width: 400px;
+            border-radius: 32px;
+            overflow: hidden;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.8);
+        }
+
+        .login-movement {
+            position: relative;
+            z-index: 10;
+            padding: 32px 24px;
+        }
+
+        .login-emblem {
+            width: 80px;
+            height: 80px;
+            border-radius: 40px;
+            background: radial-gradient(circle at 30% 30%, rgba(212, 175, 55, 0.15), rgba(212, 175, 55, 0.02));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 24px;
+            border: 1px solid rgba(212, 175, 55, 0.3);
+        }
+
+        .login-emblem i {
+            font-size: 40px;
+            color: #FFD700;
+            filter: drop-shadow(0 0 12px rgba(212, 175, 55, 0.4));
+        }
+
+        .login-title {
+            color: #FFD700;
+            font-size: 24px;
+            font-weight: 600;
+            letter-spacing: 3px;
+            text-align: center;
+            margin-bottom: 8px;
+            text-shadow: 0 0 12px rgba(212, 175, 55, 0.4);
+        }
+
+        .login-subtitle {
+            color: rgba(212, 175, 55, 0.6);
+            font-size: 12px;
+            letter-spacing: 1px;
+            text-align: center;
+            margin-bottom: 32px;
+            text-transform: uppercase;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-label {
+            color: rgba(212, 175, 55, 0.8);
+            font-size: 11px;
+            letter-spacing: 1px;
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            display: block;
+        }
+
+        .input-field {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(212, 175, 55, 0.2);
+            border-radius: 16px;
+            padding: 14px 16px;
+            color: white;
+            font-size: 16px;
+            outline: none;
+            transition: all 0.2s;
+        }
+
+        .input-field:focus {
+            border-color: #FFD700;
+            background: rgba(212, 175, 55, 0.05);
+        }
+
+        .input-field::placeholder {
+            color: rgba(255, 255, 255, 0.2);
+        }
+
+        .login-button {
+            width: 100%;
+            background: linear-gradient(145deg, rgba(212, 175, 55, 0.15), rgba(212, 175, 55, 0.05));
+            border: 1px solid rgba(212, 175, 55, 0.3);
+            border-radius: 24px;
+            padding: 16px;
+            color: #FFD700;
+            font-size: 16px;
+            font-weight: 600;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-top: 16px;
+        }
+
+        .login-button:hover {
+            background: linear-gradient(145deg, rgba(212, 175, 55, 0.25), rgba(212, 175, 55, 0.1));
+            border-color: rgba(212, 175, 55, 0.5);
+        }
+
+        .login-error {
+            color: #ff6b6b;
+            font-size: 12px;
+            text-align: center;
+            margin-top: 16px;
+            min-height: 20px;
+        }
+
+        .login-info {
+            color: rgba(212, 175, 55, 0.4);
+            font-size: 10px;
+            text-align: center;
+            margin-top: 24px;
+            letter-spacing: 1px;
+        }
+
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(10, 10, 12, 0.7);
+            backdrop-filter: blur(2px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .loading-spinner {
+            width: 40px;
+            height: 40px;
+            border: 2px solid rgba(212, 175, 55, 0.1);
+            border-top-color: #FFD700;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .error-message {
+            color: #ff6b6b;
+            text-align: center;
+            padding: 20px;
+            font-size: 14px;
+        }
+
+        .text-success {
+            color: #4cd964;
+        }
+
+        .text-error {
+            color: #ff6b6b;
+        }
+
+        @media (max-width: 768px) {
+            .movement {
+                padding: 16px;
+            }
+            
+            .header-row {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .manufacture {
+                min-width: 100%;
+            }
+            
+            .complication {
+                width: 100%;
+                justify-content: space-between;
+            }
+            
+            .perpetual-value {
+                font-size: 20px;
+            }
+            
+            .stat-icon {
+                width: 36px;
+                height: 36px;
+            }
+            
+            .stat-icon i {
+                font-size: 16px;
+            }
+            
+            .stat-value {
+                font-size: 16px;
+            }
+            
+            .stat-label {
+                font-size: 9px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .bezel {
+                border-radius: 24px;
+            }
+            
+            .guilloche {
+                border-radius: 24px;
+            }
+            
+            .marker-group {
+                padding: 2px 6px;
+                height: 24px;
+            }
+            
+            .marker-value {
+                font-size: 12px;
+            }
+            
+            .marker-label {
+                font-size: 9px;
+            }
+            
+            .stat-divider {
+                height: 40px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- ФОРМА ВХОДА -->
+    <div id="loginOverlay" class="login-overlay">
+        <div class="login-bezel">
+            <div class="crystal"></div>
+            <div class="lume"></div>
+            <div class="guilloche"></div>
+            
+            <div class="login-movement">
+                <div class="login-emblem">
+                    <i class="fas fa-crown"></i>
+                </div>
+                
+                <div class="login-title">MANUFACTURE</div>
+                <div class="login-subtitle">AUTHORIZED PERSONNEL ONLY</div>
+                
+                <div class="input-group">
+                    <label class="input-label">USERNAME</label>
+                    <input type="text" id="username" class="input-field" placeholder="Enter your login" value="admin">
+                </div>
+                
+                <div class="input-group">
+                    <label class="input-label">PASSWORD</label>
+                    <input type="password" id="password" class="input-field" placeholder="Enter your password">
+                </div>
+                
+                <button class="login-button" id="loginButton">
+                    <i class="fas fa-unlock-alt" style="margin-right: 8px;"></i> ENTER
+                </button>
+                
+                <div id="loginError" class="login-error"></div>
+                <div class="login-info">
+                    <i class="fas fa-shield-alt" style="margin-right: 4px;"></i>
+                    SECURE ACCESS ? CRYPTO ALERTS
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ОСНОВНОЙ ДАШБОРД (изначально скрыт) -->
+    <div class="dashboard" id="dashboard" style="display: none;">
+        <!-- Верхняя карточка -->
+        <div class="bezel">
+            <div class="crystal"></div>
+            <div class="lume"></div>
+            <div class="guilloche"></div>
+            
+            <div class="movement">
+                <div class="header-row">
+                    <div class="manufacture">
+                        <div class="emblem">
+                            <i class="fas fa-crown"></i>
+                        </div>
+                        <div class="caliber">
+                            <div class="caliber-name">WATCHLIST</div>
+                            <div class="caliber-markers">
+                                <div class="marker-group">
+                                    <span class="marker-value" id="totalDevices">0</span>
+                                    <span class="marker-label">DEVICES</span>
+                                </div>
+                                
+                                <div class="marker-divider"></div>
+                                
+                                <div class="marker-group">
+                                    <i class="far fa-clock"></i>
+                                    <span class="marker-value-small" id="lastUpdate">--:--:--</span>
+                                </div>
+                                
+                                <div class="marker-divider"></div>
+                                
+                                <div class="marker-group">
+                                    <i class="fas fa-database" id="firebaseIcon"></i>
+                                    <span class="marker-value-small" id="firebaseStatus">...</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="complication">
+                        <div class="perpetual">
+                            <div class="perpetual-label">TOTAL ALERTS</div>
+                            <div class="perpetual-value" id="totalAlerts">0</div>
+                        </div>
+                        
+                        <div class="crown" id="refreshButton">
+                            <i class="fas fa-sync-alt" id="refreshIcon"></i>
+                            <div class="crown-pulse" id="refreshPulse"></div>
+                        </div>
+
+                        <!-- Кнопка выхода -->
+                        <div class="crown" id="logoutButton" style="margin-left: 8px;" onclick="logout()">
+                            <i class="fas fa-sign-out-alt"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Средняя карточка -->
+        <div class="bezel">
+            <div class="crystal"></div>
+            <div class="lume"></div>
+            <div class="guilloche"></div>
+            
+            <div class="movement stats-row">
+                <div class="stat-indicator">
+                    <div class="stat-icon">
+                        <i class="fas fa-bell"></i>
+                    </div>
+                    <div class="stat-value" id="activeAlerts">0</div>
+                    <div class="stat-label">ACTIVE</div>
+                </div>
+                
+                <div class="stat-divider"></div>
+                
+                <div class="stat-indicator">
+                    <div class="stat-icon">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                    <div class="stat-value" id="triggeredAlerts">0</div>
+                    <div class="stat-label">TRIGGERED</div>
+                </div>
+                
+                <div class="stat-divider"></div>
+                
+                <div class="stat-indicator">
+                    <div class="stat-icon">
+                        <i class="fas fa-mobile-alt"></i>
+                    </div>
+                    <div class="stat-value" id="activeDevices24h">0</div>
+                    <div class="stat-label">ACTIVE 24H</div>
+                </div>
+                
+                <div class="stat-divider"></div>
+                
+                <div class="stat-indicator">
+                    <div class="stat-icon">
+                        <i class="fas fa-cache"></i>
+                    </div>
+                    <div class="stat-value" id="cachedPrices">0</div>
+                    <div class="stat-label">CACHED</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Нижняя карточка -->
+        <div class="bezel tourbillon">
+            <div class="crystal"></div>
+            <div class="lume"></div>
+            <div class="guilloche"></div>
+            
+            <div class="movement oscillation">
+                <div class="balance-wheel">
+                    <h3><i class="fas fa-chart-line" style="margin-right: 8px;"></i> TOP 10 COINS</h3>
+                    <i class="fas fa-gear" style="animation: rotate 4s linear infinite;"></i>
+                </div>
+                
+                <div class="coin-grid" id="topCoinsList">
+                    <div style="grid-column: 1/-1; text-align: center; color: rgba(255,255,255,0.5); padding: 20px;">
+                        <i class="fas fa-spinner fa-pulse"></i> Loading...
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="engraving-mark" id="serverTimestamp">
+            CRYPTO ALERTS ? MANUFACTURE EDITION
+        </div>
+    </div>
+    
+    <!-- Оверлей загрузки -->
+    <div id="loadingOverlay" class="loading-overlay" style="display: none;">
+        <div class="loading-spinner"></div>
+    </div>
+
+    <script>
+        // ==================== КОНФИГУРАЦИЯ ====================
+        const API_BASE = 'http://95.170.124.145:3000'; // Пустая строка = текущий домен
+        
+        // Учетные данные (ИЗМЕНИТЕ НА СВОИ)
+        const VALID_USERNAME = 'admin';
+        const VALID_PASSWORD = '9293';
+        
+        // Ключ для localStorage
+        const AUTH_KEY = 'crypto_alerts_auth';
+        
+        // ==================== ЭЛЕМЕНТЫ ====================
+        const loginOverlay = document.getElementById('loginOverlay');
+        const dashboard = document.getElementById('dashboard');
+        const usernameInput = document.getElementById('username');
+        const passwordInput = document.getElementById('password');
+        const loginButton = document.getElementById('loginButton');
+        const loginError = document.getElementById('loginError');
+        
+        // Элементы дашборда
+        const elements = {
+            totalDevices: document.getElementById('totalDevices'),
+            activeAlerts: document.getElementById('activeAlerts'),
+            totalAlerts: document.getElementById('totalAlerts'),
+            triggeredAlerts: document.getElementById('triggeredAlerts'),
+            activeDevices24h: document.getElementById('activeDevices24h'),
+            cachedPrices: document.getElementById('cachedPrices'),
+            lastUpdate: document.getElementById('lastUpdate'),
+            firebaseStatus: document.getElementById('firebaseStatus'),
+            firebaseIcon: document.getElementById('firebaseIcon'),
+            topCoinsList: document.getElementById('topCoinsList'),
+            refreshButton: document.getElementById('refreshButton'),
+            refreshIcon: document.getElementById('refreshIcon'),
+            refreshPulse: document.getElementById('refreshPulse'),
+            loadingOverlay: document.getElementById('loadingOverlay'),
+            serverTimestamp: document.getElementById('serverTimestamp')
+        };
+
+        // ==================== ФУНКЦИИ АВТОРИЗАЦИИ ====================
+        
+        // Проверка сохраненной сессии
+        function checkSavedAuth() {
+            const savedAuth = localStorage.getItem(AUTH_KEY);
+            if (savedAuth) {
+                try {
+                    const auth = JSON.parse(savedAuth);
+                    const isValid = auth.username === VALID_USERNAME && 
+                                   auth.password === VALID_PASSWORD &&
+                                   Date.now() < auth.expires;
+                    
+                    if (isValid) {
+                        loginOverlay.style.display = 'none';
+                        dashboard.style.display = 'block';
+                        startAutoRefresh();
+                        return true;
+                    }
+                } catch (e) {
+                    localStorage.removeItem(AUTH_KEY);
+                }
+            }
+            return false;
+        }
+
+        // Сохранение сессии (на 24 часа)
+        function saveAuth(username, password) {
+            const auth = {
+                username: username,
+                password: password,
+                expires: Date.now() + 24 * 60 * 60 * 1000 // 24 часа
+            };
+            localStorage.setItem(AUTH_KEY, JSON.stringify(auth));
+        }
+
+        // Выход
+        window.logout = function() {
+            localStorage.removeItem(AUTH_KEY);
+            loginOverlay.style.display = 'flex';
+            dashboard.style.display = 'none';
+            passwordInput.value = '';
+            loginError.textContent = '';
+        };
+
+        // Обработка входа
+        function handleLogin() {
+            const username = usernameInput.value.trim();
+            const password = passwordInput.value.trim();
+            
+            if (!username || !password) {
+                loginError.textContent = '? Enter username and password';
+                return;
+            }
+            
+            if (username === VALID_USERNAME && password === VALID_PASSWORD) {
+                saveAuth(username, password);
+                loginOverlay.style.display = 'none';
+                dashboard.style.display = 'block';
+                startAutoRefresh();
+                loginError.textContent = '';
+            } else {
+                loginError.textContent = '? Invalid credentials';
+                passwordInput.value = '';
+            }
+        }
+
+        // ==================== ФУНКЦИИ ДАШБОРДА ====================
+        
+        let isUpdating = false;
+
+        function formatTime(date) {
+            return date.toLocaleTimeString('ru-RU', { 
+                hour: '2-digit', 
+                minute: '2-digit', 
+                second: '2-digit' 
+            });
+        }
+
+        function formatNumber(num) {
+            return num?.toLocaleString() || '0';
+        }
+
+        function updateLastUpdateTime() {
+            if (elements.lastUpdate) {
+                elements.lastUpdate.textContent = formatTime(new Date());
+            }
+        }
+
+        async function fetchStats() {
+            if (isUpdating || !elements.refreshIcon) return;
+            
+            isUpdating = true;
+            elements.refreshIcon.classList.add('fa-spin');
+            if (elements.refreshPulse) {
+                elements.refreshPulse.style.opacity = '0.3';
+            }
+            
+            try {
+                const [pingResponse, statsResponse] = await Promise.all([
+                    fetch(`${API_BASE}/ping`).then(res => res.json()).catch(() => null),
+                    fetch(`${API_BASE}/stats`).then(res => res.json()).catch(() => null)
+                ]);
+
+                if (pingResponse) {
+                    if (elements.totalDevices) {
+                        elements.totalDevices.textContent = formatNumber(pingResponse.stats?.devices);
+                    }
+                    if (elements.totalAlerts) {
+                        elements.totalAlerts.textContent = formatNumber(pingResponse.stats?.alerts?.total);
+                    }
+                    
+                    const firebaseConnected = pingResponse.stats?.firebase === 'connected';
+                    if (elements.firebaseStatus) {
+                        elements.firebaseStatus.textContent = firebaseConnected ? 'ON' : 'OFF';
+                        elements.firebaseStatus.style.color = firebaseConnected ? '#4cd964' : '#ff6b6b';
+                    }
+                    if (elements.firebaseIcon) {
+                        elements.firebaseIcon.style.color = firebaseConnected ? '#4cd964' : '#ff6b6b';
+                    }
+                }
+
+                if (statsResponse) {
+                    if (elements.activeAlerts) {
+                        elements.activeAlerts.textContent = formatNumber(statsResponse.alerts?.active);
+                    }
+                    if (elements.triggeredAlerts) {
+                        elements.triggeredAlerts.textContent = formatNumber(statsResponse.alerts?.triggered);
+                    }
+                    if (elements.activeDevices24h) {
+                        elements.activeDevices24h.textContent = formatNumber(statsResponse.devices?.active_24h);
+                    }
+                    if (elements.cachedPrices) {
+                        elements.cachedPrices.textContent = formatNumber(statsResponse.prices?.cached);
+                    }
+                    
+                    if (statsResponse.topCoins && statsResponse.topCoins.length > 0) {
+                        renderTopCoins(statsResponse.topCoins);
+                    } else if (elements.topCoinsList) {
+                        elements.topCoinsList.innerHTML = `
+                            <div style="grid-column: 1/-1; text-align: center; color: rgba(212,175,55,0.5); padding: 20px;">
+                                <i class="fas fa-diamond"></i> No coins tracked yet
+                            </div>
+                        `;
+                    }
+                    
+                    if (statsResponse.timestamp && elements.serverTimestamp) {
+                        elements.serverTimestamp.textContent = `LAST UPDATE ? ${new Date(statsResponse.timestamp).toLocaleString()}`;
+                    }
+                }
+
+                updateLastUpdateTime();
+
+            } catch (error) {
+                console.error('Error:', error);
+                if (elements.topCoinsList) {
+                    elements.topCoinsList.innerHTML = `
+                        <div class="error-message" style="grid-column: 1/-1;">
+                            <i class="fas fa-exclamation-triangle"></i> Error loading data
+                        </div>
+                    `;
+                }
+            } finally {
+                isUpdating = false;
+                if (elements.refreshIcon) {
+                    elements.refreshIcon.classList.remove('fa-spin');
+                }
+                if (elements.refreshPulse) {
+                    elements.refreshPulse.style.opacity = '0';
+                }
+            }
+        }
+
+        function renderTopCoins(coins) {
+            if (!elements.topCoinsList) return;
+            
+            const html = coins.map((coin, index) => {
+                const symbol = coin.coin_id 
+                    ? coin.coin_id.split('-').map(w => w[0]).join('').toUpperCase().slice(0, 4)
+                    : '???';
+                
+                const displayName = coin.coin_id
+                    ? coin.coin_id.split('-').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ')
+                    : 'Unknown';
+
+                return `
+                    <div class="coin-gear">
+                        <div class="coin-rank">${index + 1}</div>
+                        <div class="coin-info">
+                            <span class="coin-name">${displayName}</span>
+                            <span class="coin-symbol">${symbol}</span>
+                        </div>
+                        <span class="coin-count">${formatNumber(coin.count)}</span>
+                    </div>
+                `;
+            }).join('');
+            
+            elements.topCoinsList.innerHTML = html;
+        }
+
+        async function handleRefresh() {
+            await fetchStats();
+        }
+
+        function startAutoRefresh() {
+            if (!dashboard || dashboard.style.display === 'none') return;
+            
+            fetchStats();
+            setInterval(fetchStats, 30000);
+            setInterval(updateLastUpdateTime, 1000);
+        }
+
+        // ==================== ИНИЦИАЛИЗАЦИЯ ====================
+        
+        // Проверяем сохраненную сессию
+        if (!checkSavedAuth()) {
+            // Если нет сессии, показываем форму входа
+            loginOverlay.style.display = 'flex';
+            dashboard.style.display = 'none';
+        }
+
+        // Обработчики событий
+        loginButton.addEventListener('click', handleLogin);
+        
+        passwordInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                handleLogin();
+            }
+        });
+
+        if (elements.refreshButton) {
+            elements.refreshButton.addEventListener('click', handleRefresh);
+        }
+    </script>
+</body>
+</html>
