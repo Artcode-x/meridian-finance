@@ -1,5 +1,6 @@
+import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
-import React, { useState, useRef, useMemo } from 'react';
+import React, { useState, useRef } from 'react';
 import { Dimensions, Text, TouchableOpacity, View } from 'react-native';
 import {
   GestureHandlerRootView,
@@ -8,6 +9,7 @@ import {
   PanGestureHandler,
   State,
 } from 'react-native-gesture-handler';
+import { RFValue } from 'react-native-responsive-fontsize';
 import Svg, {
   Rect,
   Line,
@@ -20,15 +22,12 @@ import Svg, {
   ClipPath,
 } from 'react-native-svg';
 import { useDispatch } from 'react-redux';
-import { setDoubleTap } from '../../../../../store/reducersSlice';
-import { RFValue } from 'react-native-responsive-fontsize';
 import { styles } from './CandlestickChart.styles';
 
-import { computeNW } from './indicators/computeNW';
-import { computeMACross } from './indicators/computeMACross';
-import { computePROIndicator } from './indicators/computePROIndicator';
-import { computeAlpha } from './indicators/computeAlpha';
+// NW / TREND / FLOW / SCALP считаются на сервере (премиум): см. useServerIndicators
 import { profileBars } from './indicators/profileBars';
+import { useServerIndicators } from './useServerIndicators';
+import { setDoubleTap } from '../../../../../store/reducersSlice';
 
 // ---------- Константы графика ----------
 const MIN_LIMIT = 10;
@@ -72,49 +71,13 @@ const DECIMALS_BY_PRICE = [
 // ---------- NW ----------
 const NW_BANDWIDTH = 8;
 const NW_MULT = 3;
-const NW_WINDOW = 500;
 const NW_UP_COLOR = '#39FF14';
 const NW_DN_COLOR = '#FF1100';
 const NW_MID_COLOR = 'rgba(255,255,255,0.35)';
 
 // ---------- MA ----------
 const MA_MODE = 'or';
-const MA_OPTIONS = {
-  fast: 50,
-  slow: 200,
-  maType: 'ema',
-  bbLen: 20,
-  bbMult: 2,
-  bbReentry: true,
-  bbBounceAtr: 0.5,
-  confirmBars: 2,
-  minGapPct: 0.3,
-  maxWait: 8,
-  useRsi: true,
-  rsiLen: 14,
-  rsiHigh: 70,
-  rsiLow: 30,
-  atrLen: 14,
-  stopAtr: 2.5,
-  takeAtr: 5,
-  useTrendFilter: true,
-  trendLen: 200,
-  useVolumeFilter: false,
-  volumeLen: 20,
-  volumeMult: 1.2,
-  useContinuation: true,
-  continuationBars: 5,
-  cooldownBars: 3,
-  rsiSellMax: 55,
-  rsiBuyMin: 45,
-  useRegimeFilter: true,
-  useAntiKnife: true,
-  useAntiDoubleBottom: true,
-  structureBouncePct: 1.5,
-  structureLookback: 15,
-  useAntiFreefall: true,
-  stopCooldownBars: 12,
-};
+// Параметры MA/BB/ATR (MA_OPTIONS) заданы на сервере (indicators/catalog.js)
 
 const MA_FAST_COLOR = '#2962FF';
 const MA_SLOW_COLOR = '#FF9800';
@@ -227,45 +190,33 @@ const CandlestickChart = ({
   maMode = MA_MODE,
   proDefault = false,
   alphaDefault = false,
+  onLockedPress,
 }) => {
   const [rawOffset, setRawOffset] = useState(0);
-  const [showNW, setShowNW] = useState(nwDefault);
-  const [showVP, setShowVP] = useState(SHOW_VOLUME_PROFILE);
-  const [showMA, setShowMA] = useState(maDefault);
-  const [showPRO, setShowPRO] = useState(proDefault);
-  const [showALPHA, setShowALPHA] = useState(alphaDefault);
+  // wantX — выбор пользователя; showX — «включено и разрешено сервером» (используется при отрисовке)
+  const [wantNW, setShowNW] = useState(nwDefault);
+  const [wantVP, setShowVP] = useState(SHOW_VOLUME_PROFILE);
+  const [wantMA, setShowMA] = useState(maDefault);
+  const [wantPRO, setShowPRO] = useState(proDefault);
+  const [wantALPHA, setShowALPHA] = useState(alphaDefault);
 
   const startOffset = useRef(0);
   const pinchRef = useRef();
   const panRef = useRef();
   const dispatch = useDispatch();
 
-  // --- Расчёт индикаторов (memoized) ---
-  const nw = useMemo(
-    () =>
-      showNW && data && data.length > 1
-        ? computeNW(data, nwBandwidth, nwMult, NW_WINDOW)
-        : null,
-    [showNW, data, nwBandwidth, nwMult],
+  // --- Индикаторы: серверный расчёт + серверный gating ---
+  const server = useServerIndicators(
+    data,
+    { nw: wantNW, ma: wantMA, pro: wantPRO, alpha: wantALPHA },
+    { nw: { bandwidth: nwBandwidth, mult: nwMult }, ma: { mode: maMode } },
   );
-
-  const ma = useMemo(
-    () =>
-      showMA && data && data.length > 1
-        ? computeMACross(data, { ...MA_OPTIONS, mode: maMode })
-        : null,
-    [showMA, data, maMode],
-  );
-
-  const pro = useMemo(
-    () => (showPRO && data && data.length > 1 ? computePROIndicator(data) : null),
-    [showPRO, data],
-  );
-
-  const alpha = useMemo(
-    () => (showALPHA && data && data.length > 1 ? computeAlpha(data) : null),
-    [showALPHA, data],
-  );
+  const { nw, ma, pro, alpha } = server;
+  const showNW = wantNW && server.allowed.nw;
+  const showVP = wantVP && server.allowed.vp;
+  const showMA = wantMA && server.allowed.ma;
+  const showPRO = wantPRO && server.allowed.pro;
+  const showALPHA = wantALPHA && server.allowed.alpha;
 
   if (!data || data.length === 0) return null;
 
@@ -284,8 +235,10 @@ const CandlestickChart = ({
     for (let k = 0; k < displayData.length; k++) {
       const idx = start + k - nw.first;
       if (idx < 0 || idx >= nw.mid.length) continue;
-      if (nw.lower[idx] < minPrice) minPrice = nw.lower[idx];
-      if (nw.upper[idx] > maxPrice) maxPrice = nw.upper[idx];
+      const lo = nw.lower[idx];
+      const hi = nw.upper[idx];
+      if (lo != null && lo < minPrice) minPrice = lo;
+      if (hi != null && hi > maxPrice) maxPrice = hi;
     }
   }
 
@@ -711,22 +664,42 @@ const CandlestickChart = ({
 
   const toggleNW = () => {
     Haptics.selectionAsync().catch(() => {});
+    if (!server.allowed.nw) {
+      if (onLockedPress) onLockedPress();
+      return;
+    }
     setShowNW((v) => !v);
   };
   const toggleVP = () => {
     Haptics.selectionAsync().catch(() => {});
+    if (!server.allowed.vp) {
+      if (onLockedPress) onLockedPress();
+      return;
+    }
     setShowVP((v) => !v);
   };
   const toggleMA = () => {
     Haptics.selectionAsync().catch(() => {});
+    if (!server.allowed.ma) {
+      if (onLockedPress) onLockedPress();
+      return;
+    }
     setShowMA((v) => !v);
   };
   const togglePRO = () => {
     Haptics.selectionAsync().catch(() => {});
+    if (!server.allowed.pro) {
+      if (onLockedPress) onLockedPress();
+      return;
+    }
     setShowPRO((v) => !v);
   };
   const toggleALPHA = () => {
     Haptics.selectionAsync().catch(() => {});
+    if (!server.allowed.alpha) {
+      if (onLockedPress) onLockedPress();
+      return;
+    }
     setShowALPHA((v) => !v);
   };
 
@@ -1413,6 +1386,14 @@ const CandlestickChart = ({
                 }}
               >
                 {INDICATOR_LABELS.nw}
+                {!server.allowed.nw && ' '}
+                {!server.allowed.nw && (
+                  <Ionicons
+                    name='lock-closed'
+                    size={RFValue(6)}
+                    color='rgba(255,255,255,0.8)'
+                  />
+                )}
               </Text>
             </TouchableOpacity>
 
@@ -1440,6 +1421,14 @@ const CandlestickChart = ({
                 }}
               >
                 {INDICATOR_LABELS.vp}
+                {!server.allowed.vp && ' '}
+                {!server.allowed.vp && (
+                  <Ionicons
+                    name='lock-closed'
+                    size={RFValue(6)}
+                    color='rgba(255,255,255,0.8)'
+                  />
+                )}
               </Text>
             </TouchableOpacity>
 
@@ -1467,6 +1456,14 @@ const CandlestickChart = ({
                 }}
               >
                 {INDICATOR_LABELS.ma}
+                {!server.allowed.ma && ' '}
+                {!server.allowed.ma && (
+                  <Ionicons
+                    name='lock-closed'
+                    size={RFValue(6)}
+                    color='rgba(255,255,255,0.8)'
+                  />
+                )}
               </Text>
             </TouchableOpacity>
 
@@ -1495,6 +1492,14 @@ const CandlestickChart = ({
                 }}
               >
                 {INDICATOR_LABELS.pro}
+                {!server.allowed.pro && ' '}
+                {!server.allowed.pro && (
+                  <Ionicons
+                    name='lock-closed'
+                    size={RFValue(6)}
+                    color='rgba(255,255,255,0.8)'
+                  />
+                )}
               </Text>
             </TouchableOpacity>
 
@@ -1523,6 +1528,14 @@ const CandlestickChart = ({
                 }}
               >
                 {INDICATOR_LABELS.alpha}
+                {!server.allowed.alpha && ' '}
+                {!server.allowed.alpha && (
+                  <Ionicons
+                    name='lock-closed'
+                    size={RFValue(6)}
+                    color='rgba(255,255,255,0.8)'
+                  />
+                )}
               </Text>
             </TouchableOpacity>
           </View>

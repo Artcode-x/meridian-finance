@@ -35,8 +35,8 @@ const PRINCIPLES = [
   },
   {
     icon: 'infinite-outline',
-    title: 'Everything is free',
-    text: 'No paywalls and no premium tier. A donation never unlocks anything, and not donating never limits anything.',
+    title: 'Donations never unlock anything',
+    text: 'Core features are free. Premium (AI analysis and advanced indicators) is a separate optional subscription. A donation never unlocks anything, and not donating never limits anything.',
   },
 ];
 

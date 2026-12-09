@@ -1,3 +1,7 @@
+'use strict';
+// Серверный порт индикатора из клиента (pages/Favorite/.../indicators/computeNW.js).
+// Логика не менялась: только ESM -> CommonJS. Расчёт теперь выполняется на сервере.
+
 //  * Nadaraya-Watson Envelope (LuxAlgo), режим repaint = true.
 //  *
 //  * Идея: для каждой свечи i считаем "сглаженную" цену как средневзвешенное
@@ -23,7 +27,7 @@
 //  * Результат — абсолютные индексы относительно массива data.
 //  * ------------------------------------------------------------------- */
 
-export const computeNW = (data, h, mult, maxWindow) => {
+const computeNW = (data, h, mult, maxWindow) => {
   const n = Math.min(maxWindow, data.length);
   if (n < 2 || h <= 0) return null;
 
@@ -75,3 +79,5 @@ export const computeNW = (data, h, mult, maxWindow) => {
 
   return { first, mid, upper, lower, signals };
 };
+
+module.exports = { computeNW };
