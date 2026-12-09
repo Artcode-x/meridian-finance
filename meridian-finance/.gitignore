@@ -57,3 +57,6 @@ yarn-error.*
 
 
 service-account-key.jsonwww/html/fcm-server/service-account-key.json
+
+
+.DS_Store

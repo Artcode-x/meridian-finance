@@ -1388,7 +1388,11 @@ const CandlestickChart = ({
                 {INDICATOR_LABELS.nw}
                 {!server.allowed.nw && ' '}
                 {!server.allowed.nw && (
-                  <Ionicons name='lock-closed' size={RFValue(6)} color='rgba(255,255,255,0.8)' />
+                  <Ionicons
+                    name='lock-closed'
+                    size={RFValue(6)}
+                    color='rgba(255,255,255,0.8)'
+                  />
                 )}
               </Text>
             </TouchableOpacity>
@@ -1419,7 +1423,11 @@ const CandlestickChart = ({
                 {INDICATOR_LABELS.vp}
                 {!server.allowed.vp && ' '}
                 {!server.allowed.vp && (
-                  <Ionicons name='lock-closed' size={RFValue(6)} color='rgba(255,255,255,0.8)' />
+                  <Ionicons
+                    name='lock-closed'
+                    size={RFValue(6)}
+                    color='rgba(255,255,255,0.8)'
+                  />
                 )}
               </Text>
             </TouchableOpacity>
@@ -1450,7 +1458,11 @@ const CandlestickChart = ({
                 {INDICATOR_LABELS.ma}
                 {!server.allowed.ma && ' '}
                 {!server.allowed.ma && (
-                  <Ionicons name='lock-closed' size={RFValue(6)} color='rgba(255,255,255,0.8)' />
+                  <Ionicons
+                    name='lock-closed'
+                    size={RFValue(6)}
+                    color='rgba(255,255,255,0.8)'
+                  />
                 )}
               </Text>
             </TouchableOpacity>
@@ -1482,7 +1494,11 @@ const CandlestickChart = ({
                 {INDICATOR_LABELS.pro}
                 {!server.allowed.pro && ' '}
                 {!server.allowed.pro && (
-                  <Ionicons name='lock-closed' size={RFValue(6)} color='rgba(255,255,255,0.8)' />
+                  <Ionicons
+                    name='lock-closed'
+                    size={RFValue(6)}
+                    color='rgba(255,255,255,0.8)'
+                  />
                 )}
               </Text>
             </TouchableOpacity>
@@ -1514,7 +1530,11 @@ const CandlestickChart = ({
                 {INDICATOR_LABELS.alpha}
                 {!server.allowed.alpha && ' '}
                 {!server.allowed.alpha && (
-                  <Ionicons name='lock-closed' size={RFValue(6)} color='rgba(255,255,255,0.8)' />
+                  <Ionicons
+                    name='lock-closed'
+                    size={RFValue(6)}
+                    color='rgba(255,255,255,0.8)'
+                  />
                 )}
               </Text>
             </TouchableOpacity>
