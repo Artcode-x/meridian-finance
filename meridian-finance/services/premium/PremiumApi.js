@@ -108,6 +108,11 @@ export const PremiumApi = {
     const r = await authed({ method: "post", url: "/subscription/restore", data: { purchases } })
     return r.data.entitlements
   },
+  /** Premium по коду доступа (для проверяющих Google Play / тестировщиков). Код проверяется только на сервере. */
+  async redeemCode(code) {
+    const r = await authed({ method: "post", url: "/subscription/redeem-code", data: { code } })
+    return r.data.entitlements
+  },
   async enableAllFeatures() {
     const headers = DEV_ACCESS_KEY ? { "x-dev-key": DEV_ACCESS_KEY } : {}
     const r = await authed({ method: "post", url: "/dev/enable-all-features", headers })

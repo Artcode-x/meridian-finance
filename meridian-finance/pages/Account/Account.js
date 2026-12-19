@@ -1,6 +1,6 @@
 import { Ionicons } from "@expo/vector-icons"
-import React from "react"
-import { View, StyleSheet, Linking } from "react-native"
+import React, { useState } from "react"
+import { View, StyleSheet, Linking, TextInput, Keyboard } from "react-native"
 import { Screen, ScreenHeader, Surface, Text, Button, Badge, SectionHeader, Divider } from "../../components/ui"
 import { PREMIUM_PRODUCT_ID, IS_EXPO_GO } from "../../services/premium/config"
 import { usePremium } from "../../services/premium/PremiumProvider"
@@ -57,10 +57,29 @@ const Account = () => {
       `https://play.google.com/store/account/subscriptions?sku=${PREMIUM_PRODUCT_ID}&package=${PLAY_PACKAGE}`
     ).catch(() => {})
 
-  const sourceLabel = e.source === "dev" ? "Test mode" : e.source === "subscription" ? "Subscription" : "Free"
+  const [codeOpen, setCodeOpen] = useState(false)
+  const [code, setCode] = useState("")
+
+  const submitCode = async () => {
+    Keyboard.dismiss()
+    const ok = await p.redeemCode(code)
+    if (ok) {
+      setCode("")
+      setCodeOpen(false)
+    }
+  }
+
+  const sourceLabel =
+    e.source === "dev"
+      ? "Test mode"
+      : e.source === "code"
+        ? "Access code"
+        : e.source === "subscription"
+          ? "Subscription"
+          : "Free"
 
   return (
-    <Screen scroll contentStyle={{ paddingBottom: space[8] }}>
+    <Screen scroll keyboardShouldPersistTaps='handled' contentStyle={{ paddingBottom: space[8] }}>
       <ScreenHeader back large eyebrow='Account' title='Premium' subtitle='Your plan and subscription' />
 
       {/* Plan */}
@@ -89,7 +108,7 @@ const Account = () => {
       </View>
 
       {/* Details */}
-      {(sub || e.dev) && (
+      {(sub || e.dev || e.accessCode) && (
         <View style={styles.section}>
           <SectionHeader title='Subscription' />
           <Surface level={1} radius='lg'>
@@ -100,10 +119,15 @@ const Account = () => {
                   label={sub.willRenew ? "Renews on" : "Active until"}
                   value={fmtDate(sub.expiryTime)}
                 />
-                <InfoRow label='Auto-renewal' value={sub.willRenew ? "On" : "Off"} last={!sub.isTestPurchase && !e.dev} />
-                {sub.isTestPurchase && <InfoRow label='Purchase type' value='Test purchase' last={!e.dev} />}
+                <InfoRow
+                  label='Auto-renewal'
+                  value={sub.willRenew ? "On" : "Off"}
+                  last={!sub.isTestPurchase && !e.dev && !e.accessCode}
+                />
+                {sub.isTestPurchase && <InfoRow label='Purchase type' value='Test purchase' last={!e.dev && !e.accessCode} />}
               </>
             )}
+            {e.accessCode && <InfoRow label='Access code valid until' value={fmtDate(e.accessCode.expiresAt)} last={!e.dev} />}
             {e.dev && <InfoRow label='Test mode until' value={fmtDate(e.dev.expiresAt)} last />}
           </Surface>
         </View>
@@ -163,6 +187,63 @@ const Account = () => {
           onPress={p.restore}
           style={{ marginTop: space[2] }}
         />
+        {e.source !== "subscription" && (
+          <View style={{ marginTop: space[2] }}>
+            {!codeOpen ? (
+              <Button
+                title='Have an access code?'
+                variant='ghost'
+                icon='key-outline'
+                fullWidth
+                onPress={() => setCodeOpen(true)}
+              />
+            ) : (
+              <Surface level={1} radius='lg'>
+                <View style={{ padding: space[4] }}>
+                  <Text variant='caption' color='secondary'>
+                    Enter the access code you were given to unlock Premium for a limited time. No payment is required.
+                  </Text>
+                  <TextInput
+                    value={code}
+                    onChangeText={setCode}
+                    placeholder='XXXX-XXXX-XXXX-XXXX'
+                    placeholderTextColor={colors.text.tertiary}
+                    autoCapitalize='characters'
+                    autoCorrect={false}
+                    autoComplete='off'
+                    spellCheck={false}
+                    maxLength={64}
+                    returnKeyType='done'
+                    onSubmitEditing={submitCode}
+                    editable={p.busy !== "code"}
+                    accessibilityLabel='Access code'
+                    style={styles.codeInput}
+                  />
+                  <Button
+                    title='Redeem code'
+                    icon='key'
+                    fullWidth
+                    loading={p.busy === "code"}
+                    disabled={!code.trim()}
+                    onPress={submitCode}
+                    style={{ marginTop: space[3] }}
+                  />
+                  <Button
+                    title='Cancel'
+                    variant='ghost'
+                    size='sm'
+                    fullWidth
+                    onPress={() => {
+                      setCode("")
+                      setCodeOpen(false)
+                    }}
+                    style={{ marginTop: space[1] }}
+                  />
+                </View>
+              </Surface>
+            )}
+          </View>
+        )}
         {p.message && (
           <Text variant='caption' color={p.message.tone} align='center' style={{ marginTop: space[3] }}>
             {p.message.text}
@@ -226,6 +307,17 @@ const styles = StyleSheet.create({
     alignItems: "center",
     paddingVertical: space[3],
     paddingHorizontal: space[4]
+  },
+  codeInput: {
+    marginTop: space[3],
+    height: 48,
+    paddingHorizontal: space[4],
+    color: colors.text.primary,
+    backgroundColor: colors.bg[3],
+    borderWidth: 1,
+    borderColor: colors.line.default,
+    fontSize: 16,
+    letterSpacing: 1
   },
   perk: { flexDirection: "row", alignItems: "center", paddingVertical: space[3], paddingHorizontal: space[4] },
   perkIcon: {

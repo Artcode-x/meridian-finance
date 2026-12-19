@@ -44,33 +44,48 @@ export async function FetchCoinHistoricalData(coinId, switchChartDays) {
   return response.data.prices;
 }
 
+// Публичные рыночные данные Binance: основной хост и запасной (data-api.binance.vision)
+const BINANCE_HOSTS = [
+  'https://api.binance.com',
+  'https://data-api.binance.vision',
+];
+
+async function binanceGet(path, timeout = 10000) {
+  let lastError;
+  for (const host of BINANCE_HOSTS) {
+    try {
+      const response = await axios.get(`${host}${path}`, { timeout });
+      return response.data;
+    } catch (error) {
+      lastError = error;
+    }
+  }
+  throw lastError;
+}
+
 export async function Get24hrMinMaxPrices(symbol) {
   try {
-    const response = await fetch(
-      `https://api.binance.com/api/v3/ticker/24hr?symbol=${symbol}USDT`,
-    );
-    const data = await response.json();
+    const data = await binanceGet(`/api/v3/ticker/24hr?symbol=${symbol}USDT`);
 
     if (!data || Object.keys(data).length === 0) {
-      console.log('Нет данных для данного символа.');
-      return;
+      return { minPrice: null, maxPrice: null };
     }
 
     const minPrice = parseFloat(data.lowPrice); // Минимальная цена за 24 часа
     const maxPrice = parseFloat(data.highPrice); // Максимальная цена за 24 часа
     return { minPrice, maxPrice };
   } catch (error) {
-    console.error('Ошибка при получении данных:', error);
+    console.log('Ошибка при получении данных:', error.message);
+    return { minPrice: null, maxPrice: null };
   }
 }
 
 export async function FetchCandleData(symbol, days, limit) {
   try {
-    const response = await axios.get(
-      `https://api.binance.com/api/v3/klines?symbol=${symbol}USDT&interval=${days}&limit=${limit}`,
+    const data = await binanceGet(
+      `/api/v3/klines?symbol=${symbol}USDT&interval=${days}&limit=${limit}`,
     );
-    //   time: new Date(item[0]).toLocaleString(),
-    const prices = response.data.map((item) => ({
+    return data.map((item) => ({
       time: new Date(item[0]).toISOString(),
       open: parseFloat(item[1]),
       high: parseFloat(item[2]),
@@ -78,8 +93,6 @@ export async function FetchCandleData(symbol, days, limit) {
       close: parseFloat(item[4]),
       volume: parseFloat(item[5]),
     }));
-
-    return prices;
   } catch (error) {
     console.log(error.message);
     return [];

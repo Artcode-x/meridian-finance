@@ -183,7 +183,9 @@ const More = () => {
               isPremium
                 ? entitlements.source === 'dev'
                   ? 'Active · test mode'
-                  : 'Active · manage your subscription'
+                  : entitlements.source === 'code'
+                    ? 'Active · access code'
+                    : 'Active · manage your subscription'
                 : 'AI analysis and advanced indicators'
             }
             onPress={() => navigation.navigate('Account')}

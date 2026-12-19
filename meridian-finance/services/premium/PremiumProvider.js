@@ -12,6 +12,7 @@ const FREE = {
   source: null,
   features: { aiAnalysis: false, indicators: [] },
   subscription: null,
+  accessCode: null,
   dev: null,
   devModeAvailable: false,
   env: null
@@ -28,7 +29,7 @@ export function PremiumProvider({ children }) {
   const [loaded, setLoaded] = useState(false) // получили ответ сервера хотя бы раз
   const [serverError, setServerError] = useState(null)
   const [product, setProduct] = useState(null)
-  const [busy, setBusy] = useState(null) // 'subscribe' | 'restore' | 'dev' | 'refresh' | null
+  const [busy, setBusy] = useState(null) // 'subscribe' | 'restore' | 'code' | 'dev' | 'refresh' | null
   const [message, setMessage] = useState(null) // { tone, text }
   const mounted = useRef(true)
 
@@ -63,7 +64,10 @@ export function PremiumProvider({ children }) {
     ;(async () => {
       try {
         const cached = await AsyncStorage.getItem(CACHE_KEY)
-        if (cached && mounted.current) setEntitlements(JSON.parse(cached))
+        if (cached && mounted.current) {
+          // Тестовый режим берём только из свежего ответа сервера, не из кэша
+          setEntitlements({ ...FREE, ...JSON.parse(cached), dev: null, devModeAvailable: false })
+        }
       } catch {
         /* ignore */
       }
@@ -161,6 +165,39 @@ export function PremiumProvider({ children }) {
     }
   }, [apply, syncOwnedPurchases])
 
+  const redeemCode = useCallback(
+    async (code) => {
+      const trimmed = String(code || "").trim()
+      if (!trimmed) {
+        setMessage({ tone: "down", text: "Enter an access code." })
+        return false
+      }
+      setMessage(null)
+      setBusy("code")
+      try {
+        const e = await PremiumApi.redeemCode(trimmed)
+        apply(e)
+        setMessage({ tone: "up", text: "Access code accepted. Premium is unlocked." })
+        return !!e?.premium
+      } catch (err) {
+        const n = normalizeError(err)
+        setMessage({
+          tone: "down",
+          text:
+            n.code === "invalid_access_code"
+              ? "This access code is not valid or has expired."
+              : n.status === 429
+                ? "Too many attempts. Please try again later."
+                : n.message
+        })
+        return false
+      } finally {
+        if (mounted.current) setBusy(null)
+      }
+    },
+    [apply]
+  )
+
   const setDevFeatures = useCallback(
     async (enabled) => {
       setMessage(null)
@@ -198,11 +235,12 @@ export function PremiumProvider({ children }) {
       refresh,
       subscribe,
       restore,
+      redeemCode,
       enableDevFeatures: () => setDevFeatures(true),
       disableDevFeatures: () => setDevFeatures(false),
       handleSubscriptionRequired
     }),
-    [entitlements, loaded, serverError, product, busy, message, refresh, subscribe, restore, setDevFeatures, handleSubscriptionRequired]
+    [entitlements, loaded, serverError, product, busy, message, refresh, subscribe, restore, redeemCode, setDevFeatures, handleSubscriptionRequired]
   )
 
   return <PremiumContext.Provider value={value}>{children}</PremiumContext.Provider>
