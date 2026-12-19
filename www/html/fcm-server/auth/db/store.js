@@ -20,7 +20,7 @@ class JsonFileStore {
   constructor({ dir = null } = {}) {
     this.dir = dir;
     this.file = dir ? path.join(dir, 'premium-data.json') : null;
-    this.data = { version: 1, users: {}, installIndex: {}, subscriptions: {}, devGrants: {} };
+    this.data = { version: 1, users: {}, installIndex: {}, subscriptions: {}, devGrants: {}, accessGrants: {} };
     this._queue = Promise.resolve();
   }
 
@@ -99,6 +99,17 @@ class JsonFileStore {
   async deleteDevGrant(userId) {
     delete this.data.devGrants[userId];
     await this._persist();
+  }
+
+  // ---- access-code grants (Premium по коду доступа; работают и в production) ----
+  async getAccessGrant(userId) {
+    return this.data.accessGrants[userId] || null;
+  }
+
+  async saveAccessGrant(userId, grant) {
+    this.data.accessGrants[userId] = grant;
+    await this._persist();
+    return grant;
   }
 
   async close() {

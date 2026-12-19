@@ -5,6 +5,7 @@
  *
  * Источники доступа:
  *   - subscription: проверенная через Google Play подписка (статус хранится на сервере)
+ *   - code: Premium по коду доступа (PREMIUM_ACCESS_CODES; для проверяющих Google Play/тестировщиков)
  *   - dev: тестовый грант (только non-production, см. devGuard.js)
  */
 const { INDICATOR_IDS } = require('../indicators/catalog');
@@ -64,7 +65,7 @@ function publicSubscription(rec, now) {
  * Чистая функция сборки entitlements.
  * @param {{subs: object[], devGrant: object|null, config: object, now?: number}} p
  */
-function buildEntitlements({ subs, devGrant, config, now = Date.now() }) {
+function buildEntitlements({ subs, devGrant, accessGrant = null, config, now = Date.now() }) {
   const best = pickBestSubscription(subs || [], now);
   const subActive = subscriptionGrantsAccess(best, now);
 
@@ -75,15 +76,23 @@ function buildEntitlements({ subs, devGrant, config, now = Date.now() }) {
     Date.parse(devGrant.expiresAt) > now
   );
 
-  const premium = subActive || devActive;
+  // Доступ по коду действует, пока код всё ещё есть в конфигурации (удалили код = отозвали доступ)
+  const codeActive = !!(
+    accessGrant &&
+    Date.parse(accessGrant.expiresAt) > now &&
+    (config.accessCodes || []).some((c) => c.id === accessGrant.codeId)
+  );
+
+  const premium = subActive || codeActive || devActive;
   return {
     premium,
-    source: subActive ? 'subscription' : devActive ? 'dev' : null,
+    source: subActive ? 'subscription' : codeActive ? 'code' : devActive ? 'dev' : null,
     features: {
       aiAnalysis: premium,
       indicators: premium ? INDICATOR_IDS.slice() : [],
     },
     subscription: publicSubscription(best, now),
+    accessCode: codeActive ? { expiresAt: accessGrant.expiresAt } : null,
     dev: devActive ? { enabled: true, expiresAt: devGrant.expiresAt } : null,
     env: config.appEnv,
     devModeAvailable: devAllowed,
@@ -103,7 +112,8 @@ function createEntitlementService({ store, config, subscriptions, now = () => Da
       subs = await subscriptions.refreshIfStale(subs);
     }
     const devGrant = await store.getDevGrant(userId);
-    return buildEntitlements({ subs, devGrant, config, now: now() });
+    const accessGrant = await store.getAccessGrant(userId);
+    return buildEntitlements({ subs, devGrant, accessGrant, config, now: now() });
   }
 
   /** Быстрая проверка для gating-middleware. */

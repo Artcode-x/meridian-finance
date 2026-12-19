@@ -221,3 +221,73 @@ test('404 и health', async () => {
     assert.equal((await s.call('GET', '/api/nope')).status, 404);
   } finally { await s.close(); }
 });
+
+test('access code: корректный код даёт Premium (в production тоже), неверный 400, регистр/дефисы не важны', async () => {
+  const s = await start({ PREMIUM_ACCESS_CODES: 'REVIEW-AB12-CD34-EF56:14' });
+  try {
+    const t = await s.newUser();
+    assert.equal((await s.call('POST', '/api/subscription/redeem-code', { body: { code: 'REVIEW-AB12-CD34-EF56' } })).status, 401);
+    const bad = await s.call('POST', '/api/subscription/redeem-code', { token: t, body: { code: 'WRONG-CODE-0000-0000' } });
+    assert.equal(bad.status, 400);
+    assert.equal(bad.body.error, 'invalid_access_code');
+    assert.equal((await s.call('POST', '/api/subscription/redeem-code', { token: t, body: {} })).status, 400);
+    assert.equal((await s.call('GET', '/api/subscription/status', { token: t })).body.entitlements.premium, false);
+
+    const ok = await s.call('POST', '/api/subscription/redeem-code', { token: t, body: { code: ' review ab12 cd34 ef56 ' } });
+    assert.equal(ok.status, 200);
+    assert.equal(ok.body.entitlements.premium, true);
+    assert.equal(ok.body.entitlements.source, 'code');
+    assert.ok(Date.parse(ok.body.entitlements.accessCode.expiresAt) > Date.now() + 13 * 86400000);
+
+    // серверный gating пропускает
+    const st = await s.call('GET', '/api/subscription/status', { token: t });
+    assert.equal(st.body.entitlements.features.aiAnalysis, true);
+    assert.ok(st.body.entitlements.features.indicators.length > 0);
+  } finally { await s.close(); }
+});
+
+test('access code: срок истекает, удаление кода из конфига отзывает доступ, production разрешён', async () => {
+  let clock = Date.now();
+  const s = await start({ PREMIUM_ACCESS_CODES: 'ABCD1234EFGH:1' }, { now: () => clock });
+  try {
+    const t = await s.newUser();
+    assert.equal((await s.call('POST', '/api/subscription/redeem-code', { token: t, body: { code: 'abcd-1234-efgh' } })).body.entitlements.premium, true);
+    clock += 2 * 86400000; // через 2 дня при сроке 1 день
+    assert.equal((await s.call('GET', '/api/subscription/status', { token: t })).body.entitlements.premium, false);
+  } finally { await s.close(); }
+
+  const a = await start({ PREMIUM_ACCESS_CODES: 'ABCD1234EFGH:7' });
+  const ta = await a.newUser();
+  await a.call('POST', '/api/subscription/redeem-code', { token: ta, body: { code: 'ABCD1234EFGH' } });
+  const store = a.ctx.store;
+  await a.close();
+  // тот же store, но код убран из конфигурации => доступ отозван
+  const b = await start({ PREMIUM_ACCESS_CODES: '' }, { store });
+  try {
+    const st = await b.call('GET', '/api/subscription/status', { token: ta });
+    assert.equal(st.status, 200);
+    assert.equal(st.body.entitlements.premium, false);
+  } finally { await b.close(); }
+});
+
+test('access code: перебор ограничивается (429), конфиг валидируется', async () => {
+  const s = await start({ PREMIUM_ACCESS_CODES: 'ABCD1234EFGH' });
+  try {
+    const t = await s.newUser();
+    let last = 0;
+    for (let i = 0; i < 12; i++) {
+      last = (await s.call('POST', '/api/subscription/redeem-code', { token: t, body: { code: `nope-${i}-xxxxxxxx` } })).status;
+    }
+    assert.equal(last, 429);
+  } finally { await s.close(); }
+
+  const { loadConfig } = require('../config');
+  const { makeEnv } = require('./helpers');
+  assert.throws(() => loadConfig(makeEnv({ PREMIUM_ACCESS_CODES: 'short' })), /короткий/);
+  assert.throws(() => loadConfig(makeEnv({ PREMIUM_ACCESS_CODES: 'ABCD1234EFGH:0' })), /срок/);
+  assert.equal(loadConfig(makeEnv({ PREMIUM_ACCESS_CODES: 'ABCD1234EFGH, ABCD-1234-EFGH' })).accessCodes.length, 1); // дубликаты схлопываются
+  assert.equal(loadConfig(makeEnv()).accessCodes.length, 0);
+  // production + код: разрешено
+  const prod = loadConfig({ APP_ENV: 'production', AUTH_JWT_SECRET: 'y'.repeat(40), PREMIUM_ACCESS_CODES: 'ABCD1234EFGH:14' });
+  assert.equal(prod.accessCodes[0].days, 14);
+});

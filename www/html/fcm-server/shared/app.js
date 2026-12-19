@@ -47,7 +47,7 @@ async function createApp(config, overrides = {}) {
   app.use('/api/auth', createAuthRouter({ store, config, requireAuth }));
   app.use(
     '/api/subscription',
-    createSubscriptionRouter({ config, requireAuth, entitlements, subscriptions, logger }),
+    createSubscriptionRouter({ config, requireAuth, entitlements, subscriptions, store, logger, now }),
   );
   app.use('/api/indicators', createIndicatorsRouter({ requireAuth, entitlements }));
   app.use('/api/portfolio', createAiRouter({ config, requireAuth, requireEntitlement, ai, logger }));

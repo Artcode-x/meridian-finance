@@ -11,6 +11,7 @@
  */
 const fs = require('fs');
 const path = require('path');
+const { parseAccessCodes } = require('../auth/accessCodes');
 
 const ROOT = path.resolve(__dirname, '..');
 const ENV_DIRS = ['shared', 'auth', 'ai-analytics', 'dev'];
@@ -104,6 +105,9 @@ function loadConfig(env = process.env) {
       accessKey: env.DEV_ACCESS_KEY || '', // опционально: заголовок x-dev-key
       grantTtlHours: int(env.DEV_GRANT_TTL_HOURS, 24),
     },
+
+    // Коды доступа к Premium (для проверяющих Google Play и тестировщиков), см. auth/accessCodes.js
+    accessCodes: parseAccessCodes(env.PREMIUM_ACCESS_CODES, int(env.PREMIUM_ACCESS_CODE_DEFAULT_DAYS, 14)),
 
     ai: {
       llmEnabled: bool(env.AI_LLM_ENABLED, false),
