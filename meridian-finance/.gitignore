@@ -56,7 +56,16 @@ yarn-error.*
 
 
 
-service-account-key.jsonwww/html/fcm-server/service-account-key.json
+service-account-key.json 
+www/html/fcm-server/service-account-key.json
+
 
 
 .DS_Store
+
+.env
+.env.*
+!.env.example
+*.log
+www/httpd-logs/
+session-ses_*.md
