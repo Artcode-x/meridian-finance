@@ -3,11 +3,11 @@ import { NavigationContainer, DarkTheme } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { StatusBar } from 'expo-status-bar';
 import React from 'react';
+import Account from '../../pages/Account/Account';
 import Alerts from '../../pages/Alerts/Alerts';
 import Favorite from '../../pages/Favorite/Favorite';
 import Main from '../../pages/Main/Main';
 import More from '../../pages/More/More';
-
 import SupportUs from '../../pages/SupportUs/SupportUs';
 import { colors } from '../../theme';
 import Analytics from '../Analytics/Analytics';
@@ -54,6 +54,7 @@ export const AppRoute = () => (
     >
       <Stack.Screen name='Tabs' component={Tabs} />
       <Stack.Screen name='SupportUs' component={SupportUs} />
+      <Stack.Screen name='Account' component={Account} />
     </Stack.Navigator>
   </NavigationContainer>
 );

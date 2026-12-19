@@ -1,3 +1,7 @@
+'use strict';
+// Серверный порт индикатора из клиента (pages/Favorite/.../indicators/computeAlpha.js).
+// Логика не менялась: только ESM -> CommonJS. Расчёт теперь выполняется на сервере.
+
 // ALPHA v2 — confluence-индикатор с 4 сетапами (P — pullback, R — reversion,
 // B — breakout, C — EMA-cross) + минимум N из 6 подтверждений, плюс разворот
 // позиции по противоположному сигналу — поэтому сделок заметно больше. Сигналы считаются по ЗАКРЫТОЙ свече (без перерисовки),
@@ -211,7 +215,7 @@ function supertrendCalc(high, low, close, atr, mult) {
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 
 // ---------- Основная функция ----------
-export function computeAlpha(data, options = {}) {
+function computeAlpha(data, options = {}) {
   const o = { ...DEFAULTS, ...options };
   const n = data.length;
 
@@ -510,3 +514,5 @@ export function computeAlpha(data, options = {}) {
 
   return { mid, slow, signals, trades, stats, openTrade, slowLen };
 }
+
+module.exports = { computeAlpha };

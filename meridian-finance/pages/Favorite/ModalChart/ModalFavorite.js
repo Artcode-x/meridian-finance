@@ -1,3 +1,4 @@
+import { useNavigation } from '@react-navigation/native';
 import React, { useState, useCallback, useEffect } from 'react';
 import { View, ScrollView, StyleSheet, Dimensions } from 'react-native';
 import { useDispatch, useSelector } from 'react-redux';
@@ -61,6 +62,7 @@ const ModalFavorite = ({ visible, onClose, selectedCoin, chartDays }) => {
   const [fearGreedValue, setFearGreedValue] = useState(null);
   const [coinName, setCoinName] = useState(null);
 
+  const navigation = useNavigation();
   const dispatch = useDispatch();
   const flagDoubleTap = useSelector(doubleTap);
 
@@ -204,6 +206,10 @@ const ModalFavorite = ({ visible, onClose, selectedCoin, chartDays }) => {
               height={chartHeight}
               limit={limit}
               setLimit={setLimit}
+              onLockedPress={() => {
+                onClose?.();
+                navigation.navigate('Account');
+              }}
             />
           </ChartCard>
         </View>

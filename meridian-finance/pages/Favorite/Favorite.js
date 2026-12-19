@@ -6,6 +6,7 @@ import * as Notifications from "expo-notifications"
 import React, { useState, useCallback, useRef, useEffect } from "react"
 import { View, FlatList, Alert, AppState, StyleSheet, RefreshControl, Platform } from "react-native"
 import { useDispatch, useSelector } from "react-redux"
+import AiAnalysisSheet from "./AiAnalysis/AiAnalysisSheet"
 import FavoriteStatsPanel from "./FavoriteStatsPanel/FavoriteStatsPanel"
 import ModalFavorite from "./ModalChart/ModalFavorite"
 import PremiumCoinCard from "./PremiumCoinCard/PremiumCoinCard"
@@ -40,6 +41,7 @@ const Favorite = () => {
   const [selectedCoinForInput, setSelectedCoinForInput] = useState(null)
   const [lastUpdateTime, setLastUpdateTime] = useState(null)
   const [isUpdating, setIsUpdating] = useState(false)
+  const [aiVisible, setAiVisible] = useState(false)
 
   // Состояния для алертов и серверной синхронизации
   const [alertModalVisible, setAlertModalVisible] = useState(false)
@@ -561,12 +563,15 @@ const Favorite = () => {
         }
         right={
           coinData.length ? (
-            <IconButton
-              name='refresh'
-              onPress={handleManualUpdate}
-              disabled={isUpdating}
-              active={isUpdating}
-            />
+            <View style={styles.headerActions}>
+              <IconButton name='sparkles-outline' onPress={() => setAiVisible(true)} style={{ marginRight: space[2] }} />
+              <IconButton
+                name='refresh'
+                onPress={handleManualUpdate}
+                disabled={isUpdating}
+                active={isUpdating}
+              />
+            </View>
           ) : null
         }
       />
@@ -641,6 +646,8 @@ const Favorite = () => {
         />
       )}
 
+      <AiAnalysisSheet visible={aiVisible} onClose={() => setAiVisible(false)} coins={coinData} />
+
       <ModalFavorite
         visible={isModalVisible}
         onClose={closeChartModal}
@@ -652,7 +659,8 @@ const Favorite = () => {
 }
 
 const styles = StyleSheet.create({
-  valueRow: { flexDirection: "row", alignItems: "center" }
+  valueRow: { flexDirection: "row", alignItems: "center" },
+  headerActions: { flexDirection: "row", alignItems: "center" }
 })
 
 export default Favorite

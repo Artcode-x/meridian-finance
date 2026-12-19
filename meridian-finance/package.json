@@ -29,6 +29,7 @@
     "expo-device": "~58.0.5",
     "expo-font": "~58.0.10",
     "expo-haptics": "~58.0.7",
+    "expo-iap": "^6.7.0",
     "expo-linear-gradient": "~58.0.3",
     "expo-notifications": "~58.1.6",
     "expo-splash-screen": "~58.0.11",

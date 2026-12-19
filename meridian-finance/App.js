@@ -20,6 +20,7 @@ import { AppRoute } from "./components/AppRoute/AppRoute"
 import StorageSync from "./components/StorageSync/StorageSync"
 import { Text, Button } from "./components/ui"
 import NotificationService from "./services/NotificationService"
+import { PremiumProvider } from "./services/premium/PremiumProvider"
 import ServerSyncService from "./services/ServerSyncService"
 import { priceAlertsSelector } from "./store/alertsSelectors"
 import { loadAlerts, markAlertAsRead, triggerAlertFromServer } from "./store/alertsSlice"
@@ -369,7 +370,9 @@ export default function App() {
     <SafeAreaProvider>
       <ErrorBoundary>
         <Provider store={store}>
-          <AppContent />
+          <PremiumProvider>
+            <AppContent />
+          </PremiumProvider>
         </Provider>
       </ErrorBoundary>
     </SafeAreaProvider>

@@ -1,0 +1,16 @@
+[0;1;32m●[0m nginx.service - A high performance web server and a reverse proxy server
+     Loaded: loaded (]8;;file://meridian-finance.ru/usr/lib/systemd/system/nginx.service/usr/lib/systemd/system/nginx.service]8;;; [0;1;32menabled[0m; preset: [0;1;32menabled[0m)
+     Active: [0;1;32mactive (running)[0m since Wed 2026-10-14 02:51:30 +07; 3s ago
+       Docs: ]8;;man:nginx(8)man:nginx(8)]8;;
+    Process: 38353 ExecStartPre=/usr/sbin/nginx -t -q -g daemon on; master_process on; (code=exited, status=0/SUCCESS)
+    Process: 38354 ExecStart=/usr/sbin/nginx -g daemon on; master_process on; (code=exited, status=0/SUCCESS)
+   Main PID: 38356 (nginx)
+      Tasks: 2 (limit: 2263)
+     Memory: 1.7M (peak: 1.9M)
+        CPU: 8ms
+     CGroup: /system.slice/nginx.service
+             ├─[0;38;5;245m38356 "nginx: master process /usr/sbin/nginx -g daemon on; master_process on;"[0m
+             └─[0;38;5;245m38357 "nginx: worker process"[0m
+
+Oct 14 02:51:30 meridian-finance.ru systemd[1]: Starting nginx.service - A high performance web server and a reverse proxy server...
+Oct 14 02:51:30 meridian-finance.ru systemd[1]: Started nginx.service - A high performance web server and a reverse proxy server.

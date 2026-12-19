@@ -1,3 +1,7 @@
+'use strict';
+// Серверный порт индикатора из клиента (pages/Favorite/.../indicators/computeMACross.js).
+// Логика не менялась: только ESM -> CommonJS. Расчёт теперь выполняется на сервере.
+
 // Стратегия "MA cross and/or BBands bot".
 const sma = (values, length) => {
   const out = new Array(values.length).fill(null);
@@ -28,7 +32,7 @@ const bbands = (values, length, mult) => {
   return { mid, upper, lower };
 };
 
-export const computeMACross = (
+const computeMACross = (
   data,
   { fast = 50, slow = 200, bbLen = 20, bbMult = 2, mode = 'or' } = {},
 ) => {
@@ -147,3 +151,5 @@ export const computeMACross = (
     stats, // <--- ВОЗВРАЩАЕМ СТАТИСТИКУ
   };
 };
+
+module.exports = { computeMACross };

@@ -1,3 +1,7 @@
+'use strict';
+// Серверный порт индикатора из клиента (pages/Favorite/.../indicators/computePROIndicator.js).
+// Логика не менялась: только ESM -> CommonJS. Расчёт теперь выполняется на сервере.
+
 // EMA (Экспоненциальная скользящая средняя)
 const ema = (values, length) => {
   const out = new Array(values.length).fill(null);
@@ -74,7 +78,7 @@ const atr = (data, length) => {
   return out;
 };
 
-export const computePROIndicator = (data) => {
+const computePROIndicator = (data) => {
   const n = data.length;
   if (n < 200) return null; // Нужно хотя бы 200 свечей для EMA200
 
@@ -158,3 +162,5 @@ export const computePROIndicator = (data) => {
     donchianLow,
   };
 };
+
+module.exports = { computePROIndicator };
